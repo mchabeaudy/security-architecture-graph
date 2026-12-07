@@ -1,0 +1,3 @@
+rootProject.name = 'security-architecture-graph'
+
+include 'backend', 'frontend'

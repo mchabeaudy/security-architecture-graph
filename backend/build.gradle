@@ -1,0 +1,45 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot'
+    id 'io.spring.dependency-management'
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.encoding = 'UTF-8'
+    options.compilerArgs << '-parameters'
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+    testLogging {
+        events 'failed'
+        exceptionFormat 'full'
+    }
+}
+
+tasks.named('jar') { enabled = false }
+tasks.named('bootJar') { archiveFileName = 'app.jar' }
+
+// Le front Vue est construit par le module :frontend puis embarqué dans le jar (servi en statique).
+// -PskipFrontend permet de ne construire que le back (développement avec `npm run dev`).
+if (!project.hasProperty('skipFrontend')) {
+    tasks.named('processResources') {
+        dependsOn ':frontend:assembleFrontend'
+        from(rootProject.file('frontend/dist')) {
+            into 'static'
+        }
+    }
+}
+
+tasks.named('bootRun') {
+    workingDir = rootProject.projectDir
+}

@@ -1,0 +1,17 @@
+# Lancement : docker compose up -d --build  →  http://localhost:8090
+services:
+  sag:
+    build: .
+    image: security-architecture-graph:local
+    container_name: security-architecture-graph
+    ports:
+      # Publié uniquement sur la boucle locale : l'API n'a pas d'authentification.
+      - "127.0.0.1:${SAG_PORT:-8090}:8090"
+    volumes:
+      # Volume nommé (modèles en JSON dans /data/models). Pour travailler sur des fichiers du poste, voir le README
+      # (montage ./data + user).
+      - sag-data:/data
+    restart: unless-stopped
+
+volumes:
+  sag-data:
